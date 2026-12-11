@@ -37,6 +37,60 @@ describe EadParser do
     end
   end
 
+  describe '#pretty_unit_id' do
+    context 'with a Penn unit id value' do
+      it 'properly removes prefix for RBML example' do
+        expect(parser.pretty_unit_id('PUSp.Ms. Coll. 1375')).to eq 'Ms. Coll. 1375'
+      end
+
+      it 'properly removes prefix for Museum example' do
+        expect(parser.pretty_unit_id('PU-Mu. 1015')).to eq '1015'
+      end
+
+      it 'does not hyphenate a dotted Museum number' do
+        expect(parser.pretty_unit_id('PU-Mu. 0001.05')).to eq '0001.05'
+      end
+
+      it 'properly removes prefix for Archives example' do
+        expect(parser.pretty_unit_id('PU-Ar.UPT 50 R514')).to eq 'UPT 50 R514'
+      end
+    end
+
+    context 'with a non-Penn letters-only prefix' do
+      it 'removes the prefix' do
+        expect(parser.pretty_unit_id('ANSP.2010.002')).to eq '2010.002'
+      end
+    end
+
+    context 'with LCP unit id value' do
+      it 'properly handles period characters' do
+        expect(parser.pretty_unit_id('SEPO MSS 107123.O')).to eq 'SEPO MSS 107123.O'
+      end
+    end
+
+    context 'with SCIHIST unit id value' do
+      it 'properly handles period characters' do
+        expect(parser.pretty_unit_id('2009.057.001')).to eq '2009-057-001'
+      end
+
+      it 'keeps a first segment containing digits' do
+        expect(parser.pretty_unit_id('GB00.016.001')).to eq 'GB00.016.001'
+      end
+    end
+
+    context 'with a first segment containing digits' do
+      it 'keeps the segment' do
+        expect(parser.pretty_unit_id('MC001.02.04')).to eq 'MC001.02.04'
+      end
+    end
+
+    context 'with a unit id containing no period' do
+      it 'returns the value unchanged' do
+        expect(parser.pretty_unit_id('SC MS 0002')).to eq 'SC MS 0002'
+      end
+    end
+  end
+
   describe '#parse' do
     let(:hash) { parser.parse(xml) }
 
@@ -116,10 +170,6 @@ describe EadParser do
 
       it 'has the right unit id' do
         expect(hash[:unit_id_tsi]).to eq 'PU-Mu. 0040'
-      end
-
-      it 'has the right pretty unit id' do
-        expect(hash[:pretty_unit_id_ss]).to eq '0040'
       end
 
       it 'has the right extent (multiple values, properly formatted)' do

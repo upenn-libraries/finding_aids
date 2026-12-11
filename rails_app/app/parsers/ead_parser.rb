@@ -76,10 +76,21 @@ class EadParser
     doc.at_xpath("/ead/archdesc/did/unitid[not(@audience='internal' or @type='aspace_uri')]").try(:text).try(:strip)
   end
 
-  # @param [Nokogiri::XML::Document] doc
-  # @return [String]
-  def pretty_unit_id(doc)
-    unit_id(doc).gsub(/^[^.]*\./, '').strip
+  # Strip leading repository prefix (letters and hyphens followed by a period)
+  # from a unit id. Values made up of only dot-separated digits have their dots
+  # converted to hyphens instead.
+  #
+  # @example
+  #   pretty_unit_id('PU-Ar.UPT 50 R514') #=> "UPT 50 R514"
+  #   pretty_unit_id('SEPO MSS 107123.O') #=> "SEPO MSS 107123.O"
+  #   pretty_unit_id('2009.057.001')      #=> "2009-057-001"
+  #
+  # @param unit_id [String] the raw unit id
+  # @return [String] the display-friendly unit id, which we display (and send to Aeon) as the "call number"
+  def pretty_unit_id(unit_id)
+    return unit_id.tr('.', '-') if unit_id.match?(/\A\d+(?:\.\d+)+\z/)
+
+    unit_id.sub(/\A[A-Za-z][-A-Za-z]*\./, '').strip
   end
 
   # @return [Array]
@@ -336,7 +347,7 @@ class EadParser
       link_url_ss: link_url(doc),
       ead_id_ssi: ead_id(doc),
       unit_id_tsi: unit_id(doc),
-      pretty_unit_id_ss: pretty_unit_id(doc),
+      pretty_unit_id_ss: pretty_unit_id(unit_id(doc)),
       contact_emails_ssm: contact_emails,
       title_tsi: title(doc),
       extent_ssim: extent(doc),
