@@ -1,12 +1,12 @@
 <%#
   Overriding Blacklight v9.2.1 template in order to add design system
-  assets, and MS Clarity analytics.
+  assets, MS Clarity analytics, and OneTrust cookie banner.
 %>
 
 <!DOCTYPE html>
 <%= content_tag :html, class: 'no-js', **html_tag_attributes do %>
   <head>
-    <%= render 'shared/onetrust/script' %>
+    <%= render 'shared/onetrust/script' unless Rails.env.development? %>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
